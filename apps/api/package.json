@@ -10,13 +10,13 @@
     "lint": "oxlint"
   },
   "dependencies": {
-    "@hono/node-server": "^1.19.5",
+    "@hono/node-server": "^2.1.11",
     "@jiro/schema": "workspace:*",
-    "hono": "^4.10.4"
+    "hono": "^4.13.23"
   },
   "devDependencies": {
     "@jiro/oxlint-config": "workspace:*",
-    "@types/node": "^22.18.13",
-    "tsx": "^4.20.6"
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15"
   }
 }
