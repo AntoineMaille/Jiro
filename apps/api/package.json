@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "lint": "oxlint"
   },
   "dependencies": {
     "@hono/node-server": "^1.19.5",
@@ -14,6 +15,7 @@
     "hono": "^4.10.4"
   },
   "devDependencies": {
+    "@jiro/oxlint-config": "workspace:*",
     "@types/node": "^22.18.13",
     "tsx": "^4.20.6"
   }
