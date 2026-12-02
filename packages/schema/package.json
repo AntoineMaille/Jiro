@@ -11,6 +11,8 @@
     "lint": "oxlint"
   },
   "dependencies": {
+    "@jiro/db": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

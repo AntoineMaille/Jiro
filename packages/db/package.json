@@ -1,0 +1,26 @@
+{
+  "name": "@jiro/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts"
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:seed": "tsx src/seed.ts",
+    "db:reset": "tsx src/reset.ts && tsx src/seed.ts",
+    "typecheck": "tsc",
+    "lint": "oxlint"
+  },
+  "dependencies": {
+    "drizzle-orm": "1.0.0-rc.6"
+  },
+  "devDependencies": {
+    "@jiro/oxlint-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "drizzle-kit": "1.0.0-rc.6",
+    "tsx": "^4.23.15"
+  }
+}

@@ -3,20 +3,29 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./src/app.ts"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
+    "test": "vitest run",
     "typecheck": "tsc",
     "lint": "oxlint"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@hono/zod-validator": "^0.9.1",
+    "@jiro/db": "workspace:*",
     "@jiro/schema": "workspace:*",
-    "hono": "^4.13.23"
+    "drizzle-orm": "1.0.0-rc.6",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@jiro/oxlint-config": "workspace:*",
     "@types/node": "^26.6.11",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
   }
 }
