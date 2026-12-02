@@ -9,7 +9,7 @@ Une unité de travail à suivre, identifiée par sa **Clé de ticket** et placé
 _À éviter_ : Issue, work item, tâche, story
 
 **Clé de ticket** :
-L'identifiant lisible d'un **Ticket**, formé du préfixe `JIR` et d'un numéro séquentiel (`JIR-42`).
+L'identifiant lisible d'un **Ticket**, formé du préfixe `JIR` et d'un numéro séquentiel (`JIR-42`). Une clé n'est jamais réattribuée, même après la suppression de son **Ticket**.
 _À éviter_ : ID, numéro
 
 **Statut** :
