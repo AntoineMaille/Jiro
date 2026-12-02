@@ -1,0 +1,114 @@
+import { createDb } from "@jiro/db/client";
+import type { Ticket } from "@jiro/schema";
+import { beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "./app";
+
+let app: ReturnType<typeof createApp>;
+
+beforeEach(() => {
+  app = createApp(createDb(":memory:"));
+});
+
+function createTicket(body: unknown) {
+  return app.request("/api/tickets", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+function patchTicket(key: string, body: unknown) {
+  return app.request(`/api/tickets/${key}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+describe("POST /api/tickets", () => {
+  it("crée un ticket en To Do avec une clé séquentielle", async () => {
+    const res = await createTicket({ title: "  Premier ticket  " });
+    expect(res.status).toBe(201);
+
+    const ticket: Ticket = await res.json();
+    expect(ticket).toMatchObject({
+      key: "JIR-1",
+      title: "Premier ticket",
+      description: null,
+      status: "todo",
+    });
+
+    const second: Ticket = await (await createTicket({ title: "Second" })).json();
+    expect(second.key).toBe("JIR-2");
+  });
+
+  it("ignore le statut fourni à la création", async () => {
+    const ticket: Ticket = await (await createTicket({ title: "x", status: "done" })).json();
+    expect(ticket.status).toBe("todo");
+  });
+
+  it("refuse un titre vide", async () => {
+    const res = await createTicket({ title: "   " });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("GET /api/tickets", () => {
+  it("liste les tickets dans l'ordre de création", async () => {
+    await createTicket({ title: "A" });
+    await createTicket({ title: "B" });
+
+    const res = await app.request("/api/tickets");
+    const list: Ticket[] = await res.json();
+    expect(list.map((t) => t.key)).toEqual(["JIR-1", "JIR-2"]);
+  });
+});
+
+describe("GET /api/tickets/:key", () => {
+  it("renvoie le ticket", async () => {
+    await createTicket({ title: "A", description: "Détail" });
+
+    const res = await app.request("/api/tickets/JIR-1");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ key: "JIR-1", description: "Détail" });
+  });
+
+  it("lit une clé à plusieurs chiffres", async () => {
+    for (let i = 0; i < 12; i++) await createTicket({ title: `T${i + 1}` });
+
+    const res = await app.request("/api/tickets/JIR-12");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ key: "JIR-12", title: "T12" });
+  });
+
+  it.each(["JIR-99", "JIR-0", "ABC-1", "nope"])("renvoie 404 pour %s", async (key) => {
+    const res = await app.request(`/api/tickets/${key}`);
+    expect(res.status).toBe(404);
+  });
+});
+
+describe("PATCH /api/tickets/:key", () => {
+  it("modifie le titre, la description et le statut", async () => {
+    await createTicket({ title: "A", description: "Détail" });
+
+    const res = await patchTicket("JIR-1", { title: "B", description: "", status: "in_progress" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      key: "JIR-1",
+      title: "B",
+      description: null,
+      status: "in_progress",
+    });
+  });
+
+  it("refuse un statut inconnu", async () => {
+    await createTicket({ title: "A" });
+    const res = await patchTicket("JIR-1", { status: "blocked" });
+    expect(res.status).toBe(400);
+  });
+
+  it("renvoie 404 pour un ticket inconnu", async () => {
+    const res = await patchTicket("JIR-42", { title: "B" });
+    expect(res.status).toBe(404);
+  });
+});
