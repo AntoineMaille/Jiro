@@ -25,6 +25,10 @@ function patchTicket(key: string, body: unknown) {
   });
 }
 
+function deleteTicket(key: string) {
+  return app.request(`/api/tickets/${key}`, { method: "DELETE" });
+}
+
 describe("POST /api/tickets", () => {
   it("crée un ticket en To Do avec une clé séquentielle", async () => {
     const res = await createTicket({ title: "  Premier ticket  " });
@@ -110,5 +114,43 @@ describe("PATCH /api/tickets/:key", () => {
   it("renvoie 404 pour un ticket inconnu", async () => {
     const res = await patchTicket("JIR-42", { title: "B" });
     expect(res.status).toBe(404);
+  });
+});
+
+describe("DELETE /api/tickets/:key", () => {
+  it("supprime le ticket, qui disparaît des lectures", async () => {
+    await createTicket({ title: "A" });
+    await createTicket({ title: "B" });
+
+    const res = await deleteTicket("JIR-1");
+    expect(res.status).toBe(204);
+    expect(await res.text()).toBe("");
+
+    expect((await app.request("/api/tickets/JIR-1")).status).toBe(404);
+    const list: Ticket[] = await (await app.request("/api/tickets")).json();
+    expect(list.map((t) => t.key)).toEqual(["JIR-2"]);
+  });
+
+  it.each(["JIR-999", "ABC"])("renvoie 404 pour %s", async (key) => {
+    const res = await deleteTicket(key);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "Ticket not found" });
+  });
+
+  it("renvoie 404 pour un ticket déjà supprimé", async () => {
+    await createTicket({ title: "A" });
+    await deleteTicket("JIR-1");
+
+    const res = await deleteTicket("JIR-1");
+    expect(res.status).toBe(404);
+  });
+
+  it("ne réattribue jamais la clé d'un ticket supprimé", async () => {
+    await createTicket({ title: "A" });
+    await createTicket({ title: "B" });
+    await deleteTicket("JIR-2");
+
+    const ticket: Ticket = await (await createTicket({ title: "C" })).json();
+    expect(ticket.key).toBe("JIR-3");
   });
 });

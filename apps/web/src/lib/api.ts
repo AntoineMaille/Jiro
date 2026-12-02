@@ -47,3 +47,23 @@ export function useUpdateTicket() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tickets"] }),
   });
 }
+
+/**
+ * `onDeleted` doit quitter la route de détail. Il passe avant le rafraîchissement
+ * de la liste : sinon la route encore affichée relancerait un GET du ticket supprimé
+ * et afficherait son 404.
+ */
+export function useDeleteTicket({ onDeleted }: { onDeleted: () => unknown }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (key: string) => {
+      const res = await client.api.tickets[":key"].$delete({ param: { key } });
+      if (!res.ok) throw new Error("Impossible de supprimer le ticket.");
+    },
+    onSuccess: async (_, key) => {
+      await onDeleted();
+      queryClient.removeQueries({ queryKey: ["tickets", key], exact: true });
+      await queryClient.invalidateQueries({ queryKey: ["tickets"] });
+    },
+  });
+}

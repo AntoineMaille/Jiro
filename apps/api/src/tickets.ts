@@ -61,5 +61,17 @@ export function ticketsRoutes(db: Db) {
         .returning();
       if (!row) return c.json(notFound, 404);
       return c.json(toTicket(row), 200);
+    })
+
+    .delete("/:key", async (c) => {
+      const number = parseTicketKey(c.req.param("key"));
+      if (number === null) return c.json(notFound, 404);
+
+      const [row] = await db
+        .delete(tickets)
+        .where(eq(tickets.number, number))
+        .returning({ number: tickets.number });
+      if (!row) return c.json(notFound, 404);
+      return c.body(null, 204);
     });
 }

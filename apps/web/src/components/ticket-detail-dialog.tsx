@@ -13,17 +13,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useUpdateTicket } from "@/lib/api";
+import { useDeleteTicket, useUpdateTicket } from "@/lib/api";
 
 type Props = {
   ticket: Ticket;
-  onClose: () => void;
+  onClose: () => unknown;
 };
 
 export function TicketDetailDialog({ ticket, onClose }: Props) {
   const [title, setTitle] = useState(ticket.title);
   const [description, setDescription] = useState(ticket.description ?? "");
   const updateTicket = useUpdateTicket();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -72,11 +73,57 @@ export function TicketDetailDialog({ ticket, onClose }: Props) {
             <p className="text-sm text-destructive">{updateTicket.error.message}</p>
           )}
           <DialogFooter>
+            <Button type="button" variant="destructive" onClick={() => setConfirmingDelete(true)}>
+              Supprimer
+            </Button>
             <Button type="submit" disabled={updateTicket.isPending}>
               Enregistrer
             </Button>
           </DialogFooter>
         </form>
+        {confirmingDelete && (
+          <ConfirmDeleteDialog
+            ticketKey={ticket.key}
+            onCancel={() => setConfirmingDelete(false)}
+            onDeleted={onClose}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type ConfirmDeleteProps = {
+  ticketKey: string;
+  onCancel: () => void;
+  onDeleted: () => unknown;
+};
+
+function ConfirmDeleteDialog({ ticketKey, onCancel, onDeleted }: ConfirmDeleteProps) {
+  const deleteTicket = useDeleteTicket({ onDeleted });
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && !deleteTicket.isPending && onCancel()}>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>Supprimer {ticketKey} ?</DialogTitle>
+          <DialogDescription>Cette action est définitive.</DialogDescription>
+        </DialogHeader>
+        {deleteTicket.error && (
+          <p className="text-sm text-destructive">{deleteTicket.error.message}</p>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={onCancel} disabled={deleteTicket.isPending}>
+            Annuler
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={() => deleteTicket.mutate(ticketKey)}
+            disabled={deleteTicket.isPending}
+          >
+            Supprimer
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
