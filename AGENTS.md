@@ -35,3 +35,17 @@ Pour ajouter un champ à un ticket : table dans `packages/db/src/index.ts`, `pnp
 
 - `GLOSSARY.md` : vocabulaire du domaine. Utilise ces termes dans le code et les échanges.
 - `docs/adr/` : décisions d'architecture. Lis-les avant de remettre un choix en cause.
+
+## Agent skills
+
+### Issue tracker
+
+Les issues vivent dans les GitHub Issues de `AntoineMaille/Jiro`, via la CLI `gh`. Voir `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Les cinq labels par défaut (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). Voir `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context : `GLOSSARY.md` et `docs/adr/` à la racine. Voir `docs/agents/domain.md`.
