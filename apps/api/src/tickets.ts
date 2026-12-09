@@ -19,7 +19,7 @@ function toTicket({ number, ...rest }: TicketRow): Ticket {
 
 /** Une description vide est une description absente. */
 function normalizeDescription(description: string | null | undefined) {
-  return description === "" ? null : description;
+  return description || null;
 }
 
 const notFound = { error: "Ticket not found" } as const;

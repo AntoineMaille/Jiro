@@ -21,7 +21,7 @@ export function Board() {
             <section key={status} className="flex flex-col gap-3 rounded-xl bg-muted p-3">
               <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 {ticketStatusLabels[status]}
-                <Badge variant="secondary">{column.length}</Badge>
+                <Badge variant="secondary">{tickets.length}</Badge>
               </h2>
               {column.map((ticket) => (
                 <TicketCard key={ticket.key} ticket={ticket} />
