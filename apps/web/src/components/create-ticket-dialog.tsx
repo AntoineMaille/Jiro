@@ -1,4 +1,6 @@
+import type { TicketPriority } from "@jiro/schema";
 import { useState, type FormEvent } from "react";
+import { PrioritySelect } from "@/components/priority-select";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +19,7 @@ export function CreateTicketDialog() {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState<TicketPriority>("medium");
   const createTicket = useCreateTicket();
 
   function handleOpenChange(next: boolean) {
@@ -24,13 +27,17 @@ export function CreateTicketDialog() {
     if (!next) {
       setTitle("");
       setDescription("");
+      setPriority("medium");
       createTicket.reset();
     }
   }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    createTicket.mutate({ title, description }, { onSuccess: () => handleOpenChange(false) });
+    createTicket.mutate(
+      { title, description, priority },
+      { onSuccess: () => handleOpenChange(false) },
+    );
   }
 
   return (
@@ -62,6 +69,10 @@ export function CreateTicketDialog() {
               maxLength={10_000}
               rows={5}
             />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="new-priority">Priorité</Label>
+            <PrioritySelect id="new-priority" value={priority} onChange={setPriority} />
           </div>
           {createTicket.error && (
             <p className="text-sm text-destructive">{createTicket.error.message}</p>
