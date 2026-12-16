@@ -1,5 +1,6 @@
 import type { Ticket } from "@jiro/schema";
 import { useState, type FormEvent } from "react";
+import { PrioritySelect } from "@/components/priority-select";
 import { StatusSelect } from "@/components/status-select";
 import { Button } from "@/components/ui/button";
 import {
@@ -67,6 +68,14 @@ export function TicketDetailDialog({ ticket, onClose }: Props) {
               value={ticket.status}
               disabled={updateTicket.isPending}
               onChange={(status) => updateTicket.mutate({ key: ticket.key, status })}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label>Priorité</Label>
+            <PrioritySelect
+              value={ticket.priority}
+              disabled={updateTicket.isPending}
+              onChange={(priority) => updateTicket.mutate({ key: ticket.key, priority })}
             />
           </div>
           {updateTicket.error && (

@@ -1,5 +1,6 @@
 import type { Ticket } from "@jiro/schema";
 import { Link } from "@tanstack/react-router";
+import { PriorityIcon } from "@/components/priority-icon";
 import { StatusSelect } from "@/components/status-select";
 import { Card } from "@/components/ui/card";
 import { useUpdateTicket } from "@/lib/api";
@@ -17,7 +18,10 @@ export function TicketCard({ ticket }: { ticket: Ticket }) {
         {ticket.title}
       </Link>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-muted-foreground">{ticket.key}</span>
+        <span className="flex items-center gap-1">
+          <PriorityIcon priority={ticket.priority} />
+          <span className="text-xs text-muted-foreground">{ticket.key}</span>
+        </span>
         <StatusSelect
           size="sm"
           value={ticket.status}
