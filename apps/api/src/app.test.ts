@@ -51,6 +51,21 @@ describe("POST /api/tickets", () => {
     expect(ticket.status).toBe("todo");
   });
 
+  it("donne la priorité Medium à un ticket créé sans priorité", async () => {
+    const ticket: Ticket = await (await createTicket({ title: "x" })).json();
+    expect(ticket.priority).toBe("medium");
+  });
+
+  it("conserve la priorité fournie à la création", async () => {
+    const ticket: Ticket = await (await createTicket({ title: "x", priority: "highest" })).json();
+    expect(ticket.priority).toBe("highest");
+  });
+
+  it("refuse une priorité inconnue à la création", async () => {
+    const res = await createTicket({ title: "x", priority: "urgent" });
+    expect(res.status).toBe(400);
+  });
+
   it("refuse un titre vide", async () => {
     const res = await createTicket({ title: "   " });
     expect(res.status).toBe(400);
@@ -66,15 +81,27 @@ describe("GET /api/tickets", () => {
     const list: Ticket[] = await res.json();
     expect(list.map((t) => t.key)).toEqual(["JIR-1", "JIR-2"]);
   });
+
+  it("renvoie la priorité de chaque ticket", async () => {
+    await createTicket({ title: "A", priority: "high" });
+    await createTicket({ title: "B" });
+
+    const list: Ticket[] = await (await app.request("/api/tickets")).json();
+    expect(list.map((t) => t.priority)).toEqual(["high", "medium"]);
+  });
 });
 
 describe("GET /api/tickets/:key", () => {
   it("renvoie le ticket", async () => {
-    await createTicket({ title: "A", description: "Détail" });
+    await createTicket({ title: "A", description: "Détail", priority: "lowest" });
 
     const res = await app.request("/api/tickets/JIR-1");
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ key: "JIR-1", description: "Détail" });
+    expect(await res.json()).toMatchObject({
+      key: "JIR-1",
+      description: "Détail",
+      priority: "lowest",
+    });
   });
 
   it("lit une clé à plusieurs chiffres", async () => {
@@ -111,6 +138,29 @@ describe("PATCH /api/tickets/:key", () => {
     const res = await patchTicket("JIR-1", { status: "in_progress" });
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ description: "Détail", status: "in_progress" });
+  });
+
+  it("modifie seulement la priorité sans toucher aux autres champs", async () => {
+    await createTicket({ title: "A", description: "Détail" });
+    await patchTicket("JIR-1", { status: "in_progress" });
+
+    const res = await patchTicket("JIR-1", { priority: "low" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      title: "A",
+      description: "Détail",
+      status: "in_progress",
+      priority: "low",
+    });
+
+    const reread: Ticket = await (await app.request("/api/tickets/JIR-1")).json();
+    expect(reread).toMatchObject({ title: "A", status: "in_progress", priority: "low" });
+  });
+
+  it("refuse une priorité inconnue", async () => {
+    await createTicket({ title: "A" });
+    const res = await patchTicket("JIR-1", { priority: "urgent" });
+    expect(res.status).toBe(400);
   });
 
   it("refuse un statut inconnu", async () => {
