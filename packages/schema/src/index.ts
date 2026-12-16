@@ -1,10 +1,15 @@
 // Contrat partagé entre apps/web et apps/api, dérivé des tables de @jiro/db.
-import { tickets, ticketStatuses } from "@jiro/db";
+import { ticketPriorities, tickets, ticketStatuses } from "@jiro/db";
 import { createInsertSchema, createSelectSchema, createUpdateSchema } from "drizzle-orm/zod";
 import { z } from "zod";
 
 export { z };
-export { ticketStatuses, type TicketStatus } from "@jiro/db";
+export {
+  ticketPriorities,
+  ticketStatuses,
+  type TicketPriority,
+  type TicketStatus,
+} from "@jiro/db";
 
 export const ticketStatusSchema = z.enum(ticketStatuses);
 
@@ -13,6 +18,16 @@ export const ticketStatusLabels = {
   in_progress: "In Progress",
   done: "Done",
 } as const satisfies Record<z.infer<typeof ticketStatusSchema>, string>;
+
+export const ticketPrioritySchema = z.enum(ticketPriorities);
+
+export const ticketPriorityLabels = {
+  highest: "Highest",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+  lowest: "Lowest",
+} as const satisfies Record<z.infer<typeof ticketPrioritySchema>, string>;
 
 // Clé de ticket : `JIR-42`. Calculée à partir du numéro, jamais stockée.
 export function toTicketKey(number: number): string {

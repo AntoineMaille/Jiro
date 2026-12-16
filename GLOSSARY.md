@@ -16,6 +16,10 @@ _À éviter_ : ID, numéro
 L'étape d'avancement d'un **Ticket** : `To Do`, `In Progress` ou `Done`. Un **Ticket** peut passer de n'importe quel **Statut** à n'importe quel autre.
 _À éviter_ : État, colonne, étape
 
+**Priorité** :
+L'importance relative d'un **Ticket**, parmi `Highest`, `High`, `Medium`, `Low` et `Lowest`. Un nouveau **Ticket** est en `Medium`. Le champ s'appelle `priority` dans le code.
+_À éviter_ : Importance, urgence, sévérité
+
 **Tableau** :
 La vue des **Tickets** répartis en une colonne par **Statut**.
 _À éviter_ : Board, kanban
