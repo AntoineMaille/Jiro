@@ -1,4 +1,4 @@
-import type { TicketPriority } from "@jiro/schema";
+import { defaultTicketPriority, type TicketPriority } from "@jiro/schema";
 import { useState, type FormEvent } from "react";
 import { PrioritySelect } from "@/components/priority-select";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ export function CreateTicketDialog() {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<TicketPriority>("medium");
+  const [priority, setPriority] = useState<TicketPriority>(defaultTicketPriority);
   const createTicket = useCreateTicket();
 
   function handleOpenChange(next: boolean) {
@@ -27,7 +27,7 @@ export function CreateTicketDialog() {
     if (!next) {
       setTitle("");
       setDescription("");
-      setPriority("medium");
+      setPriority(defaultTicketPriority);
       createTicket.reset();
     }
   }

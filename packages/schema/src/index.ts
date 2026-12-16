@@ -5,6 +5,7 @@ import { z } from "zod";
 
 export { z };
 export {
+  defaultTicketPriority,
   ticketPriorities,
   ticketStatuses,
   type TicketPriority,
