@@ -54,14 +54,9 @@ export function ticketsRoutes(db: Db) {
       if (number === null) return c.json(notFound, 404);
 
       const input = c.req.valid("json");
-      // Un champ absent de la requête reste inchangé ; seule une description fournie est normalisée.
-      const changes =
-        input.description === undefined
-          ? input
-          : { ...input, description: normalizeDescription(input.description) };
       const [row] = await db
         .update(tickets)
-        .set(changes)
+        .set({ ...input, description: normalizeDescription(input.description) })
         .where(eq(tickets.number, number))
         .returning();
       if (!row) return c.json(notFound, 404);

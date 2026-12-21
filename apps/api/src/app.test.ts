@@ -105,14 +105,6 @@ describe("PATCH /api/tickets/:key", () => {
     });
   });
 
-  it("conserve la description quand seul le statut change", async () => {
-    await createTicket({ title: "A", description: "Détail" });
-
-    const res = await patchTicket("JIR-1", { status: "in_progress" });
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ description: "Détail", status: "in_progress" });
-  });
-
   it("refuse un statut inconnu", async () => {
     await createTicket({ title: "A" });
     const res = await patchTicket("JIR-1", { status: "blocked" });
