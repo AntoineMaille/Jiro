@@ -132,6 +132,14 @@ describe("PATCH /api/tickets/:key", () => {
     });
   });
 
+  it("conserve la description quand seul le statut change", async () => {
+    await createTicket({ title: "A", description: "Détail" });
+
+    const res = await patchTicket("JIR-1", { status: "in_progress" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ description: "Détail", status: "in_progress" });
+  });
+
   it("modifie seulement la priorité sans toucher aux autres champs", async () => {
     await createTicket({ title: "A", description: "Détail" });
     await patchTicket("JIR-1", { status: "in_progress" });
