@@ -9,8 +9,13 @@ export type Db = NodeSQLiteDatabase;
 
 const migrationsFolder = fileURLToPath(new URL("../migrations", import.meta.url));
 
+// Sur Vercel, seul /tmp est inscriptible : la base y est éphémère (une par instance,
+// perdue au redémarrage). Suffisant pour une démo, pas pour garder des données.
 export const defaultDbPath =
-  process.env.DATABASE_PATH ?? fileURLToPath(new URL("../data/jiro.db", import.meta.url));
+  process.env.DATABASE_PATH ??
+  (process.env.VERCEL
+    ? "/tmp/jiro.db"
+    : fileURLToPath(new URL("../data/jiro.db", import.meta.url)));
 
 /** Ouvre la base (`":memory:"` pour les tests) et la met à jour. */
 export function createDb(path: string = defaultDbPath): Db {
